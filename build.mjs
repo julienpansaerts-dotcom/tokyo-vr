@@ -1,0 +1,5 @@
+import {build} from 'esbuild';import fs from 'fs';import path from 'path';import http from 'http';
+const here=path.dirname(new URL(import.meta.url).pathname),out=path.join(here,'dist');
+fs.rmSync(out,{recursive:true,force:true});fs.cpSync(path.join(here,'static'),out,{recursive:true});fs.copyFileSync(path.join(here,'index.html'),path.join(out,'index.html'));
+await build({entryPoints:[path.join(here,'src/main.js')],bundle:true,minify:true,format:'esm',target:'es2022',outfile:path.join(out,'app.js'),logLevel:'info'});
+if(process.argv.includes('--serve')){const T={html:'text/html',js:'text/javascript',json:'application/json',png:'image/png',woff2:'font/woff2',webmanifest:'application/manifest+json'};const port=+process.env.PORT||8080;http.createServer((q,s)=>{let p=path.normalize(decodeURIComponent(q.url.split('?')[0]));if(p.endsWith('/'))p+='index.html';const f=path.join(out,p);if(!f.startsWith(out)||!fs.existsSync(f)){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':T[f.split('.').pop()]||'application/octet-stream'});fs.createReadStream(f).pipe(s)}).listen(port,()=>console.log('http://localhost:'+port))}
