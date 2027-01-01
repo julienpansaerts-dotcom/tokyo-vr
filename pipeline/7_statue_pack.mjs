@@ -1,0 +1,5 @@
+// node 7_statue_pack.mjs <workdir> <outdir> : decimate to ~7000 triangles and quantise (pos int16 /8192 m, normal int8, w = eye flag)
+import fs from 'fs';import {createRequire} from 'module';const [W,O]=process.argv.slice(2);const {MeshoptSimplifier:S}=createRequire(W+'/')('meshoptimizer');await S.ready;
+const rd=(f,T)=>{const b=fs.readFileSync(W+'/statue.'+f);return new T(b.buffer.slice(b.byteOffset,b.byteOffset+b.length))};const p=rd('pos',Float32Array),n=rd('nor',Float32Array),e=rd('eye',Uint8Array);const r=S.simplifyWithAttributes(rd('idx',Uint32Array),p,3,n,3,[.25,.25,.25],null,7000*3,.1)[0];
+const m=new Map(),o=[];const x=Uint16Array.from(r,i=>{if(!m.has(i)){m.set(i,o.length);o.push(i)}return m.get(i)});const P=new Int16Array(o.length*3),N=new Int8Array(o.length*4);o.forEach((i,k)=>{for(let c=0;c<3;c++){P[k*3+c]=Math.round(p[i*3+c]*8192);N[k*4+c]=Math.round(n[i*3+c]*127)}N[k*4+3]=e[i]});
+fs.writeFileSync(O+'/statue.bin',Buffer.concat([new Uint32Array([o.length,x.length]),N,P,x].map(a=>Buffer.from(a.buffer))));console.log(o.length,x.length/3)

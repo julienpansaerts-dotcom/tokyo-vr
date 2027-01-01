@@ -27,7 +27,17 @@ Appuyer sur **Entrer en VR**. Jouer debout ou assis.
 
 Mains nues : pincer pour utiliser ou attraper, maintenir le pincement pour viser une téléportation.
 
-Options d'adresse : `?t=day|gold|night` (heure), `?fb=0.8` (résolution VR réduite si l'image saccade).
+Options d'adresse : `?t=day|gold|night` (heure), `?fb=0.8` (résolution VR réduite si l'image saccade), `?q=0|1|2` (qualité du rendu).
+
+## Qualité du rendu
+
+| `?q=` | Nom | Contenu |
+|---|---|---|
+| 0 | fluide | sans relief ni lumière volumétrique |
+| 1 | casque (par défaut sur Quest et mobile) | matières avec relief, lumière volumétrique légère, reflets |
+| 2 | ultra (par défaut sur ordinateur) | relief plus fin, volumétrie plus précise, et hors VR : HDR, occlusion ambiante, halo lumineux, grain |
+
+Aussi réglable dans Téléphone → Confort → Rendu. En VR, les effets plein écran du mode ultra sont toujours désactivés.
 
 ## Ce qui est exact, ce qui ne l'est pas
 
@@ -39,8 +49,8 @@ Options d'adresse : `?t=day|gold|night` (heure), `?fb=0.8` (résolution VR rédu
 
 ## Construire
 
-`npm i && node build.mjs` génère `dist/`. Les scripts de `pipeline/` refont les données et les polices ; relancer `4_fonts.py` si de nouveaux caractères japonais sont ajoutés.
+`npm i && node build.mjs` génère `dist/`. Les scripts de `pipeline/` refont les données et les polices ; `people.sh`, `6_textures.py` et `7_statue*` refont les personnages, les matières et les statues à partir des sources citées plus bas ; relancer `4_fonts.py` si de nouveaux caractères japonais sont ajoutés.
 
 ## Crédits
 
-Cartographie © contributeurs OpenStreetMap et Overture Maps Foundation (ODbL). Polices sous licence OFL. three.js (MIT). Textures, modèles et sons sont générés par le code. Les noms commerciaux appartiennent à leurs propriétaires ; projet non officiel, pour un usage personnel.
+Cartographie © contributeurs OpenStreetMap et Overture Maps Foundation (ODbL). Polices sous licence OFL. three.js (MIT). Personnages et statues : dérivés de MakeHuman (CC0), via le paquet npm `ara3d-data`. Matières : photos Poly Haven et ambientCG (CC0) et synthèse maison. Bâtiments, objets et sons sont générés par le code. Les noms commerciaux appartiennent à leurs propriétaires ; projet non officiel, pour un usage personnel.

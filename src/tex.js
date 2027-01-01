@@ -1,4 +1,4 @@
-// All textures are painted at load time: tileable materials, facades, and sign/product atlases with real Japanese type.
+// Tileable materials are photo-based layers built by pipeline/6_textures.py; facades and sign/product atlases with real Japanese type.
 import * as THREE from 'three';
 const S=1024;
 let sd=1;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
@@ -10,42 +10,8 @@ let N1,N2;
 const px=(g,f,w=S,h=w)=>{const d=g.getImageData(0,0,w,h),a=d.data;for(let i=0,k=0;k<w*h;k++,i+=4){const r=f(k%w,k/w|0,a[i],a[i+1],a[i+2],k);a[i]=r[0];a[i+1]=r[1];a[i+2]=r[2];a[i+3]=r.length>3?r[3]:255}g.putImageData(d,0,0)};
 const speck=(g,n,a,lo,hi,s=2)=>{for(let i=0;i<n;i++){const v=lo+R()*(hi-lo)|0;g.fillStyle=`rgba(${v},${v},${v},${a})`;g.fillRect(R()*S,R()*S,1+R()*s,1+R()*s)}};
 const weather=(g,k=.25)=>px(g,(x,y,r,G,b,i)=>{const n=1-k+k*2*(N1[i]*.6+N2[i]*.4);return[r*n,G*n,b*n]});
-const PAT=[
- // 0 noise (r low freq, g clouds, b fine)
- g=>{g.fillStyle='#fff';g.fillRect(0,0,S,S);const a=noise(S,7,11),b=noise(S,8,77);px(g,(x,y,r,G,B,i)=>{const e=v=>Math.max(0,Math.min(255,(v-.5)*2.1*128+140));return[e(a[i]),e(b[i]),e((a[i]+b[i])/2)]})},
- // 1 asphalt
- g=>{g.fillStyle='#b4b4b6';g.fillRect(0,0,S,S);speck(g,90000,.5,90,235,2.4);speck(g,20000,.6,60,130,3);g.strokeStyle='rgba(50,50,52,.5)';g.lineWidth=2;for(let i=0;i<5;i++){g.beginPath();let x=R()*S,y=R()*S;g.moveTo(x,y);for(let k=0;k<22;k++){x+=(R()-.5)*60;y+=R()*36;g.lineTo(x,y)}g.stroke()}weather(g,.16)},
- // 2 pavers 25cm grid w/ interlocking tone
- g=>{for(let j=0;j<16;j++)for(let i=0;i<8;i++){const v=178+R()*46,o=(j%2)*64;g.fillStyle=`rgb(${v},${v-3},${v-8})`;g.fillRect(i*128+o,j*64,126,62);if(o)g.fillRect(i*128+o-S,j*64,126,62)}g.globalCompositeOperation='destination-over';g.fillStyle='#77746f';g.fillRect(0,0,S,S);g.globalCompositeOperation='source-over';speck(g,30000,.25,90,240);weather(g,.14)},
- // 3 ishidatami: large worn granite slabs
- g=>{g.fillStyle='#6d6960';g.fillRect(0,0,S,S);let y=0;for(const h of[170,205,150,190,160,149]){let x=-R()*200;const x0=x;while(x<S+x0+1){let w=150+R()*190;if(x+w>S+x0-80)w=S+x0-x;const v=186+R()*48,t=R()*10;g.fillStyle=`rgb(${v},${v-t*.6},${v-t*1.6})`;for(const o of[0,S]){g.beginPath();g.roundRect(x+3+o,y+3,w-6,h-6,7);g.fill()}x+=w;if(w<1)break}y+=h}speck(g,70000,.3,70,250,2);weather(g,.2)},
- // 4 grass
- g=>{g.fillStyle='#8aa05a';g.fillRect(0,0,S,S);for(let i=0;i<52000;i++){const v=R();g.strokeStyle=`rgba(${90+v*120|0},${120+v*115|0},${50+v*70|0},.55)`;g.beginPath();const x=R()*S,y=R()*S;g.moveTo(x,y);g.lineTo(x+(R()-.5)*9,y-4-R()*11);g.stroke()}weather(g,.12)},
- // 5 gravel
- g=>{g.fillStyle='#8d8678';g.fillRect(0,0,S,S);for(let i=0;i<17000;i++){const v=130+R()*115;g.fillStyle=`rgb(${v},${v-6},${v-16})`;g.beginPath();g.ellipse(R()*S,R()*S,2+R()*5,2+R()*4,R()*3,0,7);g.fill()}weather(g,.18)},
- // 6 water normals
- g=>{const a=noise(S,6,301),b=noise(S,6,733);px(g,(x,y,r,G,B,i)=>[a[i]*255,b[i]*255,128])},
- // 7 nakamise paving: small square setts with a red-grey border rhythm
- g=>{for(let j=0;j<16;j++)for(let i=0;i<16;i++){const v=186+R()*40,rd=(i%8==0)?-38:0;g.fillStyle=`rgb(${v},${v-6+rd*.7},${v-12+rd*.8})`;g.fillRect(i*64+1,j*64+1,62,62)}g.globalCompositeOperation='destination-over';g.fillStyle='#6f6a64';g.fillRect(0,0,S,S);g.globalCompositeOperation='source-over';speck(g,34000,.25,80,240);weather(g,.16)},
- // 8 kawara roof tiles: u across the slope, v along it
- g=>{const n=8,w=S/n;px(g,(x,y,r,G,B,i)=>{const u=(x%w)/w,v=(y%128)/128;let s=u<.36?.45+.55*Math.sin(u/.36*Math.PI):.42+.25*Math.cos((u-.68)/.64*Math.PI);s*=v>.93?.35:.78+.22*(1-v);const k=(150+70*N1[i])*s*1.25;return[k,k,k*1.03]})},
- // 9 wood planks (grain along u)
- g=>{px(g,(x,y,r,G,B,i)=>{const p=y>>7,gr=N1[((y*6)%S)*S+((x>>2)+p*97)%S],k=.72+.4*gr-(y%128<3?.4:0)+(Math.sin(p*12.9)*.07);return[236*k,216*k,190*k]})},
- // 10 vertical ribbed metal / shutter
- g=>{px(g,(x,y,r,G,B,i)=>{const u=(y%48)/48;const k=(.72+.28*Math.sin(u*Math.PI*2))*(.86+.2*N2[i]);return[236*k,238*k,240*k]})},
- // 11 ceramic wall tiles (small)
- g=>{g.fillStyle='#8d8a86';g.fillRect(0,0,S,S);for(let j=0;j<32;j++)for(let i=0;i<16;i++){const v=205+R()*40;g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(i*64+1.5,j*32+1.5,61,29)}weather(g,.1)},
- // 12 stained plaster / concrete with formwork
- g=>{g.fillStyle='#dcdad6';g.fillRect(0,0,S,S);g.strokeStyle='rgba(60,60,60,.28)';g.lineWidth=2;for(let i=0;i<4;i++){g.strokeRect(i*256,-4,256,S+8);g.strokeRect(-4,i*256,S+8,256)}for(let i=0;i<4;i++)for(let j=0;j<4;j++){g.fillStyle='rgba(50,50,50,.5)';for(const a of[64,192])for(const b of[64,192]){g.beginPath();g.arc(i*256+a,j*256+b,5,0,7);g.fill()}}weather(g,.13)},
- // 13 glossy floor tiles (shops)
- g=>{g.fillStyle='#b9b5ad';g.fillRect(0,0,S,S);for(let j=0;j<4;j++)for(let i=0;i<4;i++){const v=236+R()*14;g.fillStyle=`rgb(${v},${v-1},${v-4})`;g.fillRect(i*256+2,j*256+2,252,252)}speck(g,9000,.18,140,255)},
- // 14 leaves (alpha)
- g=>{g.clearRect(0,0,S,S);for(let i=0;i<620;i++){const a=R()*6.28,r=Math.sqrt(R())*440,x=512+Math.cos(a)*r,y=512+Math.sin(a)*r,v=.62+R()*.5;g.save();g.translate(x,y);g.rotate(R()*6.28);g.fillStyle=`rgb(${205*v|0},${225*v|0},${170*v|0})`;g.beginPath();g.ellipse(0,0,15+R()*13,30+R()*24,0,0,7);g.fill();g.strokeStyle='rgba(60,70,40,.35)';g.beginPath();g.moveTo(0,-28);g.lineTo(0,28);g.stroke();g.restore()}},
- // 15 cloth / tatami weave
- g=>{px(g,(x,y,r,G,B,i)=>{const k=.82+.1*Math.sin(x*.78)*Math.sin(y*.39)+.14*N2[i];return[240*k,240*k,236*k]})},
-];
-export const L={noise:0,asph:1,paver:2,ishi:3,grass:4,gravel:5,water:6,naka:7,kawara:8,wood:9,rib:10,tile:11,conc:12,floor:13,leaf:14,cloth:15};
-const PAGES=13,BASE=16,TOT=BASE+PAGES;
+export const L={noise:0,asph:1,paver:2,ishi:3,grass:4,gravel:5,water:6,naka:7,kawara:8,wood:9,rib:10,tile:11,conc:12,floor:13,leaf:14,cloth:15,bark:16};
+const PAGES=13,BASE=17,TOT=BASE+PAGES;
 // ---- atlas: shelf-packed pages
 export const atlas={pages:[],sh:[],map:{},
  // best-fit shelf packer
@@ -87,8 +53,17 @@ const FACS=[
  fac(g=>{for(let y=0;y<FS;y+=12){g.fillStyle=(y/12)%2?'#c9ccce':'#7d8286';g.fillRect(0,y,FS,12)}},(g)=>{g.clearRect(20,40,216,170);g.fillStyle='rgba(205,208,210,1)';for(let x=20;x<236;x+=27)g.fillRect(x,40,7,170)}),
 ];
 function arr(n,s,get,aniso){const d=new Uint8Array(s*s*4*n);return{d,put(i,g){const im=g.getImageData(0,0,s,s).data;const o=i*s*s*4,row=s*4;for(let y=0;y<s;y++)d.set(im.subarray((s-1-y)*row,(s-y)*row),o+y*row)},tex(){const t=new THREE.DataArrayTexture(d,s,s,n);t.format=THREE.RGBAFormat;t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=aniso;t.needsUpdate=true;t.onUpdate=()=>{t.image.data=null;t.source.dataReady=false};return t}}}
-let A;
-export async function paintPatterns(tick){N1=noise(S,6,5);N2=noise(S,8,91);A=arr(TOT,S,0,4);for(let i=0;i<PAT.length;i++){sd=i*733+17;const[,g]=cv(S);PAT[i](g);A.put(i,g);await tick()}}
+let A;const img=async u=>createImageBitmap(await(await fetch(u)).blob());export const QN={s:512};
+// colour layers 0..16 + normal/roughness layers (grey strips: nx | ny | roughness)
+export async function paintPatterns(tick){N1=noise(S,6,5);N2=noise(S,8,91);A=arr(TOT,S,0,8);const n=BASE,s=QN.s,D=new Uint8Array(s*s*4*n);const ims=Array.from({length:n},(_,i)=>Promise.all([img(`tex/c${i}.webp`),img(`tex/n${i}.webp`)]));
+ for(let i=0;i<n;i++){const[c,m]=await ims[i];let[,g]=cv(S);if(i){g.drawImage(c,0,0);A.put(i,g)}else{const a=noise(S,7,11),b=noise(S,8,77);g.fillStyle='#fff';g.fillRect(0,0,S,S);px(g,(x,y,r,G,B,k)=>{const e=v=>Math.max(0,Math.min(255,(v-.5)*2.1*128+140));return[e(a[k]),e(b[k]),e((a[k]+b[k])/2)]});A.put(0,g)}
+  [,g]=cv(s*3,s);g.drawImage(m,0,0,s*3,s);const d=g.getImageData(0,0,s*3,s).data,o=i*s*s*4;for(let y=0;y<s;y++)for(let x=0;x<s;x++){const k=o+((s-1-y)*s+x)*4,q=y*s*3+x;D[k]=d[q*4];D[k+1]=d[(q+s)*4];D[k+2]=d[(q+2*s)*4];D[k+3]=255}await tick()}
+ return dataArr(D,s,n,4)}
+function dataArr(D,s,n,an){const t=new THREE.DataArrayTexture(D,s,s,n);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=an;t.needsUpdate=true;t.onUpdate=()=>{t.image.data=null};return t}
 export function finishTextures(){atlas.pages.forEach((p,i)=>{A.put(BASE+i,p[1]);p[0].width=1});const t=A.tex();A=null;console.log('atlas pages',atlas.pages.length,atlas.pages.map(p=>p.y).join());return t}
-export async function paintFacades(tick){const B=arr(16,FS,0,4);for(let i=0;i<16;i++){sd=i*331+7;const[,g]=cv(FS);FACS[i](g);B.put(i,g);if(i%4==3)await tick()}return B.tex()}
+// facades: painted joinery over photographed plaster, concrete and brick, plus a relief layer (recessed glass, joints)
+const SKIN=[0,0,12,10,0,0,12,10,0,0,0,0,10,9,0,10];
+export async function paintFacades(tick){const B=arr(16,FS,0,8),D=new Uint8Array(FS*FS*4*16);const ph={};for(const k of new Set(SKIN)){const[,g]=cv(FS);g.drawImage(await img(`tex/c${k}.webp`),0,0,FS,FS);const d=g.getImageData(0,0,FS,FS).data;let m=0;for(let i=0;i<d.length;i+=4)m+=d[i+1];m/=d.length/4;ph[k]=Float32Array.from({length:FS*FS},(_,i)=>d[i*4+1]/m)}
+ const H=new Float32Array(FS*FS);for(let i=0;i<16;i++){sd=i*331+7;const[,g]=cv(FS);FACS[i](g);const im=g.getImageData(0,0,FS,FS),a=im.data,P=ph[SKIN[i]];for(let k=0;k<H.length;k++){const q=k*4,w=a[q+3]/255;H[k]=w*3+w*a[q+1]/255*2.2+P[k]*.9;const f=1+(P[k]-1)*.75;for(let c=0;c<3;c++)a[q+c]=Math.min(255,a[q+c]*f)}g.putImageData(im,0,0);B.put(i,g);
+  const o=i*FS*FS*4;for(let y=0;y<FS;y++)for(let x=0;x<FS;x++){const dx=H[y*FS+(x+1)%FS]-H[y*FS+(x+FS-1)%FS],dy=H[((y+1)%FS)*FS+x]-H[((y+FS-1)%FS)*FS+x],l=.5/Math.sqrt(1+(dx*dx+dy*dy)*.25),k=o+((FS-1-y)*FS+x)*4;D[k]=127.5-dx*l*127.5;D[k+1]=127.5-dy*l*127.5;D[k+3]=255}if(i%2)await tick()}return[B.tex(),dataArr(D,FS,16,4)]}
 export async function loadFonts(){const j=await(await fetch('fonts/fonts.json')).json();await Promise.all(j.map(async f=>{const ff=new FontFace(f.f,`url(fonts/${f.u})`,{unicodeRange:f.r,weight:f.w||'400'});await ff.load();document.fonts.add(ff)}))}
